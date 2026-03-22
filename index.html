@@ -450,36 +450,51 @@
   .accuracy-wrap {
     display: none;
     margin-bottom: 1.5rem;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 16px 20px;
     animation: fadeIn 0.4s ease both;
   }
 
+  .accuracy-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 10px;
+  }
+
+  .accuracy-title {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .accuracy-big {
+    font-family: 'Space Mono', monospace;
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--text);
+    transition: color 0.4s;
+  }
+
   .accuracy-track {
-    height: 6px;
-    border-radius: 3px;
-    background: var(--surface2);
+    height: 10px;
+    border-radius: 5px;
+    background: rgba(255,255,255,0.07);
     overflow: hidden;
-    margin-bottom: 6px;
   }
 
   .accuracy-fill {
     height: 100%;
-    border-radius: 3px;
+    border-radius: 5px;
     background: linear-gradient(to right, var(--r), var(--accent), var(--g));
-    transition: width 0.6s cubic-bezier(0.34,1.56,0.64,1);
+    transition: width 0.7s cubic-bezier(0.34,1.56,0.64,1);
     width: 0%;
   }
-
-  .accuracy-labels {
-    display: flex;
-    justify-content: space-between;
-    font-size: 0.65rem;
-    color: var(--text-dim);
-    font-family: 'Space Mono', monospace;
-  }
-
- .percentage {
-  font-size: 2vh;
- }
 
   /* ANIMATIONS */
   @keyframes fadeDown {
@@ -515,13 +530,34 @@
   .new-round-anim { animation: swatchReveal 0.4s ease both; }
 
   /* RESPONSIVE */
-  @media (max-width: 600px) {
-    .card { padding: 1.5rem; }
-    .previews { grid-template-columns: 1fr; }
-    .swatch { height: 140px; }
+  @media (max-width: 640px) {
+    header { padding: 1.25rem 0 1rem; margin-bottom: 1.5rem; }
+    .logo-text { font-size: 0.95rem; }
+    .score-chip .val { font-size: 1rem; }
+    .score-chip .lbl { font-size: 0.6rem; }
     .header-score { gap: 1rem; }
-    .actions { flex-wrap: wrap; }
-    .result-panel { margin-left: 0; width: 100%; align-items: flex-start; }
+    .card { padding: 1.25rem; border-radius: 18px; }
+    .previews { grid-template-columns: 1fr; gap: 10px; margin-bottom: 1.5rem; }
+    .swatch { height: 120px; }
+    .slider-group { padding: 10px 12px; gap: 10px; }
+    .channel-badge { width: 26px; height: 26px; font-size: 0.7rem; border-radius: 6px; }
+    .slider-val { font-size: 0.75rem; width: 28px; }
+    .sliders { gap: 8px; margin-bottom: 1.5rem; }
+    .actions { flex-wrap: wrap; gap: 10px; }
+    .btn { padding: 11px 20px; font-size: 0.85rem; }
+    .result-panel { margin-left: 0; width: 100%; align-items: flex-start; flex-direction: row; align-items: center; gap: 12px; }
+    .result-score-big { font-size: 1.2rem; }
+    .accuracy-big { font-size: 1.5rem; }
+    .accuracy-wrap { padding: 12px 14px; }
+    .history-section { margin-top: 1.25rem; }
+  }
+
+  @media (max-width: 400px) {
+    body { padding: 0 0.75rem 3rem; }
+    .card { padding: 1rem; border-radius: 14px; }
+    .header-score { gap: 0.75rem; }
+    .previews { gap: 8px; }
+    .swatch { height: 100px; }
   }
 </style>
 </head>
@@ -572,13 +608,12 @@
   </div>
 
   <div class="accuracy-wrap" id="accuracy-wrap">
+    <div class="accuracy-top">
+      <span class="accuracy-title">dokładność</span>
+      <span class="accuracy-big" id="accuracy-pct">0%</span>
+    </div>
     <div class="accuracy-track">
       <div class="accuracy-fill" id="accuracy-fill"></div>
-    </div>
-    <div class="accuracy-labels">
-      <span>0%</span>
-      <span class="percentage" id="accuracy-pct">0%</span>
-      <span>100%</span>
     </div>
   </div>
 
@@ -740,9 +775,11 @@
 
     const accWrap = document.getElementById('accuracy-wrap');
     accWrap.style.display = 'block';
+    const pctEl = document.getElementById('accuracy-pct');
     setTimeout(()=>{
       document.getElementById('accuracy-fill').style.width = accuracy + '%';
-      document.getElementById('accuracy-pct').textContent = accuracy + '%';
+      pctEl.textContent = accuracy + '%';
+      pctEl.style.color = color;
     }, 50);
 
     document.getElementById('target-hex').textContent = rgbToHex(target.r, target.g, target.b);
@@ -766,6 +803,7 @@
     document.getElementById('result-panel').style.display = 'none';
     document.getElementById('accuracy-wrap').style.display = 'none';
     document.getElementById('accuracy-fill').style.width = '0%';
+    document.getElementById('accuracy-pct').style.color = 'var(--text)';
     hideTargetMarkers();
 
     document.getElementById('r-sl').value = 128;
